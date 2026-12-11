@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gulf Saathi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d6b52">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gs-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="claude:search" content="A mobile helper app for workers in Gulf countries with seven tools: salary, overtime and leave calculators, Iqama and visa expiry reminders, a currency converter with live daily rates, an expense manager, a nearby worker directory where workers list their trade and contact number, and over 80 common Arabic phrases by category with audio and voice search. Card-grid home screen with day and night modes and five languages (Hinglish, English, Arabic, Urdu, Hindi) with a green accent, similar to a utility toolkit app.">
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#14201b;--muted:#5d6b65;--line:#dbe2de;--acc:#1d6b52;--acc2:#e3f2ec;--red:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#232323;--ink:#f2f2f2;--muted:#a9b2ae;--line:#3a3a3a;--acc:#1f7a5c;--acc2:#16382d;--red:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#232323;--ink:#f2f2f2;--muted:#a9b2ae;--line:#3a3a3a;--acc:#1f7a5c;--acc2:#16382d;--red:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+:root[data-theme="light"]{color-scheme:light}
+.bar{max-width:520px;margin:0 auto;padding:12px 16px 0;display:flex;gap:10px;justify-content:flex-end}.bar select{width:auto;padding:8px 10px}
+.tg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px;font-size:18px;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+header{display:flex;gap:14px;align-items:center;margin:6px 0 18px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--acc);display:grid;place-items:center;font-size:28px;flex:none}
+h1{margin:0;font-size:24px}h2{margin:4px 0 8px;font-size:22px}.sub{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:0;border-radius:16px;padding:16px;text-align:start;color:var(--ink);font:inherit;font-weight:700;font-size:18px;line-height:1.25;min-height:110px;cursor:pointer}
+.tile span{display:block;font-size:24px;margin-bottom:10px}
+.back{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;padding:6px 0;cursor:pointer}
+label{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;margin-top:14px;width:100%;cursor:pointer}
+.res{background:var(--acc2);border-radius:14px;padding:4px 14px;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.x{background:none;border:0;color:var(--red);font-size:20px;cursor:pointer}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sp{background:none;border:0;font-size:20px;cursor:pointer;padding:4px}.cl{font-size:22px;text-decoration:none}.ck{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px}.ck input{width:auto;margin-top:3px}h3{margin:22px 0 4px;font-size:18px}
+.ar{font-size:22px;direction:rtl}.muted{color:var(--muted);font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body><div class="bar"><select id="lg" aria-label="Language"><option value="hl">Hinglish</option><option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><button id="th" class="tg" aria-label="Day / Night mode">🌙</button></div><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const st={get(k,d){try{return JSON.parse(localStorage.getItem('gs-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('gs-'+k,JSON.stringify(v))}catch(e){}}};
+const n=id=>parseFloat($('#'+id).value)||0,f=v=>v.toLocaleString('en',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=(id,l,v='',t='number')=>`<label for="${id}">${l}</label><input id="${id}" type="${t}" ${t=='number'?'inputmode="decimal"':''} value="${v}">`;
+const B=(t='Calculate')=>`<button class="btn" id="go">${t}</button><div id="r"></div>`;
+const R=rows=>$('#r').innerHTML='<div class="res">'+rows.map(([a,b])=>`<div class="row"><span>${a}</span><b>${typeof b=='number'?f(b):b}</b></div>`).join('')+'</div>';
+const T={
+salary:['🧮','Salary Calculator',()=>F('b','Basic salary')+F('h','Housing allowance')+F('t','Transport allowance')+F('o','Other allowance')+F('d','Deductions (GOSI, loan…)')+B(),
+ ()=>{const g=n('b')+n('h')+n('t')+n('o'),x=g-n('d');R([['Gross monthly',g],['Net monthly',x],['Net yearly',x*12]])}],
+ot:['⏱️','Overtime Calculator',()=>F('b','Basic salary (monthly)')+F('dm','Working days in month',30)+F('hd','Hours per day',8)+F('oh','Overtime hours')+'<label for="m">Overtime rate</label><select id="m"><option value="1.25">125% (normal day)</option><option value="1.5" selected>150% (night / holiday)</option><option value="2">200%</option></select>'+B(),
+ ()=>{const hr=n('b')/(n('dm')*n('hd')||1),r=hr*n('m');R([['Hourly wage',hr],['Overtime per hour',r],['Total overtime pay',r*n('oh')]])}],
+leave:['📅','Leave Calculator',()=>F('jd','Joining date','','date')+F('py','Leave days per year',30)+F('tk','Leave days already taken',0)+B(),
+ ()=>{const d=new Date($('#jd').value);if(isNaN(d))return R([['Pehle joining date daalo','']]);const mo=(Date.now()-d)/2629800000,e=n('py')*mo/12;R([['Service',f(mo/12)+' years'],['Leave earned',f(e)+' days'],['Leave balance',f(e-n('tk'))+' days']])}],
+remind:['🔔','Iqama & Visa Reminder',()=>F('nm','Document (Iqama, Visa, Passport…)','','text')+F('dt','Expiry date','','date')+B('Add reminder'),
+ ()=>{const nm=$('#nm').value.trim(),dt=$('#dt').value;if(!nm||!dt)return;const l=st.get('rem',[]);l.push({nm,dt});st.set('rem',l);$('#nm').value='';list('rem')}],
+cur:['💵','Currency Converter',()=>{const c=st.get('cur',{a:'SAR',b:'INR',r:''});return F('ca','From currency',c.a,'text')+F('cb','To currency',c.b,'text')+F('rt','Rate (1 From = ? To)',c.r)+F('am','Amount')+'<button class="btn" id="lr" style="background:var(--card);color:var(--acc);border:1px solid var(--acc)">🔄 Live rate lao</button><p class="muted" id="ls"></p><p class="muted"><a href="https://www.exchangerate-api.com" style="color:var(--acc)">Rates By Exchange Rate API</a></p>'+B('Convert')},
+ ()=>{const a=$('#ca').value.toUpperCase(),b=$('#cb').value.toUpperCase();st.set('cur',{a,b,r:$('#rt').value});R([[a+' → '+b,n('am')*n('rt')],['1 '+b+' = '+a,n('rt')?1/n('rt'):0]])}],
+exp:['👛','Expense Manager',()=>F('it','Kharcha (food, rent, recharge…)','','text')+F('ea','Amount')+B('Add expense'),
+ ()=>{const it=$('#it').value.trim(),a=n('ea');if(!it||!a)return;const l=st.get('exp',[]);l.push({it,a,d:new Date().toISOString().slice(0,7)});st.set('exp',l);$('#it').value='';$('#ea').value='';list('exp')}],
+work:['🧰','Worker Search',()=>'<h3>🔎 Worker dhoondo</h3>'+F('sk','Kaam (plumber, driver, electrician…)','','text')+F('sc','Shehar (Riyadh, Dubai…)','','text')+'<button class="btn" id="go">📍 Nearest worker dhoondo</button><div id="r"></div><h3>🙋 Apna kaam daalo</h3>'+F('wn','Naam','','text')+F('wk','Aapka kaam','','text')+F('wp','Contact no. (WhatsApp)','','tel')+F('wa','Shehar (Riyadh, Dubai…)','','text')+F('wl','Area / mohalla','','text')+'<label class="ck"><input type="checkbox" id="wc"> Main raazi hoon ki mera naam, number aur andaazan ilaaka (lagbhag 1 km tak) dusre users ko dikhe.</label><button class="btn" id="ws">Save karo</button><button class="btn" id="wd" style="background:var(--card);color:var(--red);border:1px solid var(--red)">Meri listing hatao</button><p class="muted" id="wm"></p>',()=>findW()],
+ar:['🗣️','Arabic Helper',()=>'<input id="q" type="search" placeholder="Search: salary, hospital, kal…" aria-label="Search phrases"><div class="cats" id="cats"></div><div id="r"></div>',null]
+};
+function list(k){const l=st.get(k,[]),now=new Date().toISOString().slice(0,7);let h='',tot=0;
+l.forEach((x,i)=>{if(k=='rem'){const dl=Math.ceil((new Date(x.dt)-Date.now())/864e5);h+=`<div class="row"><div><b>${esc(x.nm)}</b><div class="muted">${x.dt}</div></div><b style="color:${dl<=30?'var(--red)':'inherit'}">${dl<0?'Expired':dl+' din baaki'}</b><button class="x" aria-label="Delete" data-i="${i}">×</button></div>`}
+else{if(x.d==now)tot+=x.a;h+=`<div class="row"><span>${esc(x.it)}</span><b>${f(x.a)}</b><button class="x" aria-label="Delete" data-i="${i}">×</button></div>`}});
+if(k=='exp')h=`<div class="row"><span>Is mahine ka total</span><b>${f(tot)}</b></div>`+h;
+$('#r').innerHTML=h?'<div class="res">'+h+'</div>':'';
+$('#r').querySelectorAll('.x').forEach(b=>b.onclick=()=>{l.splice(+b.dataset.i,1);st.set(k,l);list(k)})}
+const AR={Salaam:`السلام عليكم|Assalamu alaikum|Salaam
+وعليكم السلام|Wa alaikum assalam|Salaam ka jawab
+صباح الخير|Sabah al-khair|Good morning
+مساء الخير|Masa al-khair|Good evening
+كيف حالك؟|Kaif halak?|Aap kaise ho?
+الحمد لله، بخير|Alhamdulillah, bikhair|Main theek hoon
+شكراً|Shukran|Dhanyavaad
+عفواً|Afwan|Koi baat nahi
+من فضلك|Min fadlak|Please
+مع السلامة|Ma’a salama|Alvida
+إن شاء الله|Inshallah|Agar Allah ne chaha
+تمام|Tamaam|Theek hai`,
+Kaam:`راتب|Raatib|Tankhwah
+متى الراتب؟|Mata ar-raatib?|Salary kab milegi?
+عمل إضافي|Amal idafi|Overtime
+إجازة|Ijaaza|Chhutti
+أريد إجازة|Ureed ijaaza|Mujhe chhutti chahiye
+مدير|Mudeer|Manager
+كفيل|Kafeel|Sponsor
+عقد|Aqd|Contract
+دوام|Dawaam|Duty / shift
+خلصت الشغل|Khallast ash-shughl|Maine kaam khatam kar liya
+أنا تعبان|Ana ta’baan|Main thak gaya hoon`,
+Shopping:`كم السعر؟|Kam as-si’r?|Kitne ka hai?
+غالي|Ghaali|Mehenga
+رخيص|Rakhees|Sasta
+أبغى هذا|Abgha haadha|Mujhe ye chahiye
+ما أبغى|Ma abgha|Nahi chahiye
+عندك؟|Indak?|Aapke paas hai?
+فاتورة|Faatura|Bill
+خصم|Khasm|Discount
+فلوس|Fuloos|Paise`,
+Raasta:`وين؟|Wain?|Kahan?
+يمين|Yameen|Daayen
+يسار|Yasaar|Baayen
+على طول|Ala tool|Seedha
+قريب|Qareeb|Paas
+بعيد|Ba’eed|Door
+وقف هنا|Waqqif hina|Yahan roko
+تاكسي|Taxi|Taxi
+مطار|Mataar|Airport
+محطة باص|Mahattat baas|Bus stop`,
+Emergency:`ساعدني|Saa’idni|Meri madad karo
+مستشفى|Mustashfa|Hospital
+دكتور|Doktoor|Doctor
+صيدلية|Saydaliyya|Dawa ki dukaan
+أنا مريض|Ana mareed|Main beemar hoon
+عندي ألم هنا|Indi alam hina|Yahan dard hai
+إسعاف|Is’aaf|Ambulance
+شرطة|Shurta|Police
+اتصل بالشرطة|Ittasil bish-shurta|Police ko phone karo
+حريق|Hareeq|Aag`,
+Documents:`إقامة|Iqaama|Residence permit
+جواز سفر|Jawaaz safar|Passport
+تأشيرة|Ta’sheera|Visa
+خروج وعودة|Khurooj wa awda|Exit re-entry
+تجديد|Tajdeed|Renewal
+بصمة|Basma|Fingerprint
+مكتب العمل|Maktab al-amal|Labour office`,
+Samay:`اليوم|Al-yawm|Aaj
+بكرة|Bukra|Kal (aane wala)
+أمس|Ams|Kal (beeta hua)
+الحين|Al-heen|Abhi
+بعدين|Ba’dain|Baad mein
+كم الساعة؟|Kam as-saa’a?|Kitne baje hain?
+السبت|As-sabt|Shanivaar
+الأحد|Al-ahad|Ravivaar
+الاثنين|Al-ithnain|Somvaar
+الثلاثاء|Ath-thulaatha|Mangalvaar
+الأربعاء|Al-arbi’a|Budhvaar
+الخميس|Al-khamees|Guruvaar
+الجمعة|Al-jum’a|Shukravaar`,
+Ginti:`١ واحد|Waahid|1
+٢ اثنين|Ithnain|2
+٣ ثلاثة|Thalaatha|3
+٤ أربعة|Arba’a|4
+٥ خمسة|Khamsa|5
+٦ ستة|Sitta|6
+٧ سبعة|Sab’a|7
+٨ ثمانية|Thamaaniya|8
+٩ تسعة|Tis’a|9
+١٠ عشرة|Ashara|10
+١٠٠ مية|Miya|100
+١٠٠٠ ألف|Alf|1000`};
+let db=null,uid=null,dict=null,micT=null,listening=false;
+if(window.claude){claude.use('db').then(d=>db=d).catch(()=>{});claude.use('user').then(async u=>{if(u)uid=await u.id()}).catch(()=>{});
+claude.use('dictation').then(d=>{dict=d;if(d){d.onFinal(({text})=>{if(micT){micT.value=(micT.value+' '+text).trim();micT.dispatchEvent(new Event('input'))}});d.onState(({state})=>{listening=state=='listening';document.querySelectorAll('.mic').forEach(b=>b.textContent=listening?'⏹️':'🎤')})}}).catch(()=>{})}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/^[٠-٩]+\s*/,''));u.lang='ar-SA';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function addMic(inp){const b=document.createElement('button');b.className='tg mic';b.type='button';b.textContent='🎤';b.setAttribute('aria-label','Bolkar likho');b.style.marginTop='8px';inp.after(b);
+b.onclick=()=>{micT=inp;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(dict){if(listening)dict.stop();else dict.start().catch(()=>{});return}
+if(SR){const r=new SR();r.lang={ar:'ar-SA',ur:'ur-PK',hi:'hi-IN',en:'en-IN'}[lang]||'hi-IN';r.onresult=e=>{inp.value=e.results[0][0].transcript;inp.dispatchEvent(new Event('input'))};try{r.start()}catch(e){}return}
+b.textContent='🚫'}}
+const loc=()=>new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r({la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2)}),()=>r(null),{timeout:8000})});
+const km=(a,b)=>{const t=Math.PI/180,x1=(b.la-a.la)*t,x2=(b.lo-a.lo)*t,h=Math.sin(x1/2)**2+Math.cos(a.la*t)*Math.cos(b.la*t)*Math.sin(x2/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const words=s=>[...new Set(String(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1))].slice(0,8);
+const ckey=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ');
+const tagsFor=(k,c)=>{const kw=words(k),ck=ckey(c);return[...kw,'c:'+ck,...kw.map(w=>ck+'|'+w)]};
+async function findW(){const r=$('#r');if(!db){r.innerHTML='<p class="muted">Worker list abhi yahan nahi chal rahi (sign-in zaroori hai).</p>';return}
+r.innerHTML='<p class="muted">Dhoondh rahe hain…</p>';const w0=words($('#sk').value)[0],ck=ckey($('#sc').value),tg=ck&&w0?ck+'|'+w0:w0||(ck?'c:'+ck:''),me=await loc();let ws;
+try{let qq=db.collection('workers');if(tg)qq=qq.where('tags','array-contains',tg);ws=(await qq.limit(30).get()).docs.map(d=>d.data()).filter(Boolean)}catch(e){r.innerHTML='<p class="muted">List load nahi hui. Thodi der baad try karo.</p>';return}
+ws=ws.map(w=>({...w,d:me&&w.la!=null?km(me,w):null})).sort((a,b)=>(a.d??1e9)-(b.d??1e9)).slice(0,30);
+r.innerHTML=ws.length?'<div class="res">'+ws.map(w=>{const ph=String(w.phone||'').replace(/[^\d+]/g,'');return`<div class="row"><div><b>${esc(w.naam)}</b> · ${esc(w.kaam)}<div class="muted">${esc([w.area,w.city].filter(Boolean).join(', '))}${w.d!=null?' · ~'+Math.max(1,Math.round(w.d))+' km':''}</div></div><div><a class="cl" href="tel:${ph}" aria-label="Call">📞</a> <a class="cl" href="https://wa.me/${ph.replace('+','')}" aria-label="WhatsApp">💬</a></div></div>`}).join('')+'</div><p class="muted">Milne se pehle pehchaan confirm karein aur paisa kaam ke baad dein.</p>':'<p class="muted">Is kaam ka koi worker nahi mila.</p>'}
+async function saveW(){const m=$('#wm');if(!db||!uid){m.textContent='Save karne ke liye sign-in zaroori hai.';return}
+const v=id=>$('#'+id).value.trim(),naam=v('wn'),kaam=v('wk'),phone=v('wp'),city=v('wa'),area=v('wl');
+if(!naam||!kaam||!phone||!city){m.textContent='Naam, kaam, number aur shehar zaroori hain.';return}if(!$('#wc').checked){m.textContent='Pehle sahmati wala box tick karo.';return}
+m.textContent='Location le rahe hain…';const l=await loc();
+try{await db.doc('workers/'+uid).set({naam:naam.slice(0,60),kaam:kaam.slice(0,60),phone:phone.slice(0,20),area:area.slice(0,60),city:city.slice(0,40),tags:tagsFor(kaam,city),la:l?l.la:null,lo:l?l.lo:null,t:Date.now()});m.textContent=l?'Save ho gaya! ✅':'Save ho gaya, lekin location nahi mili. Log aapko area se dhoondh payenge.'}catch(e){m.textContent='Save nahi hua. Dobara try karo.'}}
+async function delW(){const m=$('#wm');if(!db||!uid)return;try{await db.doc('workers/'+uid).delete();m.textContent='Aapki listing hata di gayi.'}catch(e){m.textContent='Hata nahi paaye.'}}
+let cat='Salaam';
+function arInit(){addMic($('#q'));$('#r').onclick=e=>{const b=e.target.closest('.sp');if(b)speak(b.dataset.s)};const c=$('#cats');c.innerHTML=Object.keys(AR).map(k=>`<button class="chip" data-c="${k}">${k}</button>`).join('');c.onclick=e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;$('#q').value='';arShow()}};$('#q').oninput=arShow;arShow()}
+const M={'Salaam':'Hello (Islamic greeting)|السلام علیکم|नमस्ते / सलाम','Salaam ka jawab':'Reply to the greeting|سلام کا جواب|सलाम का जवाब','Good morning':'|صبح بخیر|सुप्रभात','Good evening':'|شام بخیر|शुभ संध्या','Aap kaise ho?':'How are you?|آپ کیسے ہیں؟|आप कैसे हैं?','Main theek hoon':'I am fine|میں ٹھیک ہوں|मैं ठीक हूँ','Dhanyavaad':'Thank you|شکریہ|धन्यवाद','Koi baat nahi':'You’re welcome|کوئی بات نہیں|कोई बात नहीं','Please':'|مہربانی سے|कृपया','Alvida':'Goodbye|خدا حافظ|अलविदा','Agar Allah ne chaha':'God willing|اگر اللہ نے چاہا|अगर अल्लाह ने चाहा','Theek hai':'OK|ٹھیک ہے|ठीक है',
+'Tankhwah':'Salary|تنخواہ|वेतन','Salary kab milegi?':'When is the salary paid?|تنخواہ کب ملے گی؟|वेतन कब मिलेगा?','Overtime':'|اوور ٹائم|ओवरटाइम','Chhutti':'Leave / holiday|چھٹی|छुट्टी','Mujhe chhutti chahiye':'I want leave|مجھے چھٹی چاہیے|मुझे छुट्टी चाहिए','Manager':'|مینیجر|मैनेजर','Sponsor':'|کفیل|प्रायोजक (कफ़ील)','Contract':'|معاہدہ|अनुबंध','Duty / shift':'|ڈیوٹی / شفٹ|ड्यूटी / शिफ़्ट','Maine kaam khatam kar liya':'I have finished the work|میں نے کام ختم کر لیا|मैंने काम ख़त्म कर लिया','Main thak gaya hoon':'I am tired|میں تھک گیا ہوں|मैं थक गया हूँ',
+'Kitne ka hai?':'How much is it?|کتنے کا ہے؟|कितने का है?','Mehenga':'Expensive|مہنگا|महँगा','Sasta':'Cheap|سستا|सस्ता','Mujhe ye chahiye':'I want this|مجھے یہ چاہیے|मुझे यह चाहिए','Nahi chahiye':'I don’t want it|نہیں چاہیے|नहीं चाहिए','Aapke paas hai?':'Do you have it?|آپ کے پاس ہے؟|आपके पास है?','Bill':'|بل|बिल','Discount':'|رعایت|छूट','Paise':'Money|پیسے|पैसे',
+'Kahan?':'Where?|کہاں؟|कहाँ?','Daayen':'Right|دائیں|दाएँ','Baayen':'Left|بائیں|बाएँ','Seedha':'Straight ahead|سیدھا|सीधा','Paas':'Near|پاس|पास','Door':'Far|دور|दूर','Yahan roko':'Stop here|یہاں روکیں|यहाँ रोकिए','Taxi':'|ٹیکسی|टैक्सी','Airport':'|ہوائی اڈا|हवाई अड्डा','Bus stop':'|بس اسٹاپ|बस स्टॉप',
+'Meri madad karo':'Help me|میری مدد کریں|मेरी मदद करो','Hospital':'|ہسپتال|अस्पताल','Doctor':'|ڈاکٹر|डॉक्टर','Dawa ki dukaan':'Pharmacy|دوا کی دکان|दवा की दुकान','Main beemar hoon':'I am sick|میں بیمار ہوں|मैं बीमार हूँ','Yahan dard hai':'It hurts here|یہاں درد ہے|यहाँ दर्द है','Ambulance':'|ایمبولینس|एम्बुलेंस','Police':'|پولیس|पुलिस','Police ko phone karo':'Call the police|پولیس کو فون کریں|पुलिस को फ़ोन करो','Aag':'Fire|آگ|आग',
+'Residence permit':'|رہائشی اجازت نامہ (اقامہ)|निवास परमिट (इक़ामा)','Passport':'|پاسپورٹ|पासपोर्ट','Visa':'|ویزا|वीज़ा','Exit re-entry':'|ایگزٹ ری انٹری|एग्ज़िट री-एंट्री','Renewal':'|تجدید|नवीनीकरण','Fingerprint':'|انگلیوں کے نشان|उँगलियों के निशान','Labour office':'|لیبر آفس|श्रम कार्यालय',
+'Aaj':'Today|آج|आज','Kal (aane wala)':'Tomorrow|کل (آنے والا)|कल (आने वाला)','Kal (beeta hua)':'Yesterday|کل (گزرا ہوا)|कल (बीता हुआ)','Abhi':'Now|ابھی|अभी','Baad mein':'Later|بعد میں|बाद में','Kitne baje hain?':'What time is it?|کتنے بجے ہیں؟|कितने बजे हैं?','Shanivaar':'Saturday|ہفتہ|शनिवार','Ravivaar':'Sunday|اتوار|रविवार','Somvaar':'Monday|پیر|सोमवार','Mangalvaar':'Tuesday|منگل|मंगलवार','Budhvaar':'Wednesday|بدھ|बुधवार','Guruvaar':'Thursday|جمعرات|गुरुवार','Shukravaar':'Friday|جمعہ|शुक्रवार'};
+const mt=m=>{if(lang=='hl'||!M[m])return m;const d=M[m].split('|');return(lang=='ur'?d[1]:lang=='hi'?d[2]:d[0])||m};
+function arShow(){const q=$('#q').value.trim().toLowerCase();document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',!q&&b.dataset.c==cat));
+const rows=Object.entries(AR).flatMap(([k,s])=>(q||k==cat)?s.split('\n').map(l=>l.split('|')):[]).map(([a,p,m])=>[a,p,mt(m),m]).filter(([a,p,m,o])=>!q||(a+p+m+o).toLowerCase().includes(q));
+$('#r').innerHTML=rows.length?'<div class="res">'+rows.map(([a,p,m])=>`<div class="row"><div><b>${p}</b><div class="muted">${m}</div></div><span class="ar" lang="ar">${a}</span><button class="sp" aria-label="Suno" data-s="${a}">🔊</button></div>`).join('')+'</div>':'<p class="muted">Kuch nahi mila.</p>'}
+async function live(){const a=$('#ca').value.trim().toUpperCase(),b=$('#cb').value.trim().toUpperCase(),s=$('#ls');s.textContent='Live rate la rahe hain…';
+try{const r=await fetch('https://open.er-api.com/v6/latest/'+encodeURIComponent(a)),j=await r.json(),v=j.rates&&j.rates[b];if(j.result!='success'||!v)throw 0;
+$('#rt').value=+v.toFixed(4);st.set('cur',{a,b,r:$('#rt').value});s.textContent='Rate updated: '+new Date(j.time_last_update_unix*1000).toLocaleDateString('en-GB')+' (din mein ek baar update hota hai)'}
+catch(e){s.textContent='Live rate nahi mil paaya. Internet check karo ya rate khud daalo.'}}
+function home(){view=null;app.innerHTML=`<header><div class="logo">🌍</div><div><h1>Gulf Saathi</h1><p class="sub">Gulf ki zindagi, aasaan</p></div></header><div class="grid">${Object.entries(T).map(([k,[i,t]])=>`<button class="tile" data-k="${k}"><span>${i}</span>${t}</button>`).join('')}</div>`;
+app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>open(b.dataset.k))}
+function open(k){view=k;const[i,t,h,fn]=T[k];app.innerHTML=`<button class="back" id="bk">← Back</button><h2>${i} ${t}</h2>${h()}${fn?'':''}`;$('#bk').onclick=home;if(fn)$('#go').onclick=fn;if(k=='rem'||k=='exp')list(k);if(k=='cur'){$('#lr').onclick=live;live()}if(k=='ar')arInit();if(k=='work'){$('#ws').onclick=saveW;$('#wd').onclick=delW;addMic($('#sk'))}scrollTo(0,0)}
+let view=null,lang='hl';try{lang=localStorage.getItem('gs-lang')||'hl'}catch(e){}
+const D={'Gulf ki zindagi, aasaan':['Your Gulf life, made easy','حياتك في الخليج أسهل','خلیج کی زندگی، آسان','खाड़ी की ज़िंदगी, आसान'],
+'Salary Calculator':['Salary Calculator','حاسبة الراتب','تنخواہ کیلکولیٹر','वेतन कैलकुलेटर'],'Overtime Calculator':['Overtime Calculator','حاسبة العمل الإضافي','اوور ٹائم کیلکولیٹر','ओवरटाइम कैलकुलेटर'],'Leave Calculator':['Leave Calculator','حاسبة الإجازة','چھٹی کیلکولیٹر','छुट्टी कैलकुलेटर'],'Iqama & Visa Reminder':['Iqama & Visa Reminder','تذكير الإقامة والتأشيرة','اقامہ اور ویزا یاد دہانی','इक़ामा और वीज़ा रिमाइंडर'],'Currency Converter':['Currency Converter','محول العملات','کرنسی کنورٹر','मुद्रा परिवर्तक'],'Expense Manager':['Expense Manager','إدارة المصروفات','اخراجات مینیجر','ख़र्च मैनेजर'],'Arabic Helper':['Arabic Helper','مساعد العربية','عربی مددگار','अरबी सहायक'],
+'← Back':['← Back','رجوع','واپس','← वापस'],'Calculate':['Calculate','احسب','حساب کریں','गणना करें'],'Basic salary':['Basic salary','الراتب الأساسي','بنیادی تنخواہ','मूल वेतन'],'Housing allowance':['Housing allowance','بدل السكن','رہائش الاؤنس','आवास भत्ता'],'Transport allowance':['Transport allowance','بدل المواصلات','ٹرانسپورٹ الاؤنس','परिवहन भत्ता'],'Other allowance':['Other allowance','بدلات أخرى','دیگر الاؤنس','अन्य भत्ता'],'Deductions (GOSI, loan…)':['Deductions (GOSI, loan…)','الخصومات (التأمينات، القرض…)','کٹوتیاں (GOSI، قرض…)','कटौती (GOSI, लोन…)'],'Gross monthly':['Gross monthly','الإجمالي الشهري','کل ماہانہ','कुल मासिक'],'Net monthly':['Net monthly','الصافي الشهري','خالص ماہانہ','शुद्ध मासिक'],'Net yearly':['Net yearly','الصافي السنوي','خالص سالانہ','शुद्ध वार्षिक'],
+'Basic salary (monthly)':['Basic salary (monthly)','الراتب الأساسي (شهري)','بنیادی تنخواہ (ماہانہ)','मूल वेतन (मासिक)'],'Working days in month':['Working days in month','أيام العمل في الشهر','مہینے میں کام کے دن','महीने में काम के दिन'],'Hours per day':['Hours per day','ساعات العمل يومياً','روزانہ گھنٹے','रोज़ के घंटे'],'Overtime hours':['Overtime hours','ساعات العمل الإضافي','اوور ٹائم گھنٹے','ओवरटाइम घंटे'],'Overtime rate':['Overtime rate','نسبة العمل الإضافي','اوور ٹائم ریٹ','ओवरटाइम दर'],'125% (normal day)':['125% (normal day)','125% (يوم عادي)','125% (عام دن)','125% (सामान्य दिन)'],'150% (night / holiday)':['150% (night / holiday)','150% (ليل / عطلة)','150% (رات / چھٹی)','150% (रात / छुट्टी)'],'Hourly wage':['Hourly wage','أجر الساعة','فی گھنٹہ اجرت','प्रति घंटा मज़दूरी'],'Overtime per hour':['Overtime per hour','الإضافي لكل ساعة','فی گھنٹہ اوور ٹائم','प्रति घंटा ओवरटाइम'],'Total overtime pay':['Total overtime pay','إجمالي أجر الإضافي','کل اوور ٹائم','कुल ओवरटाइम भुगतान'],
+'Joining date':['Joining date','تاريخ الالتحاق','جوائننگ کی تاریخ','जॉइनिंग की तारीख़'],'Leave days per year':['Leave days per year','أيام الإجازة سنوياً','سالانہ چھٹی کے دن','सालाना छुट्टी के दिन'],'Leave days already taken':['Leave days already taken','أيام الإجازة المأخوذة','لی گئی چھٹیاں','ली गई छुट्टियाँ'],'Pehle joining date daalo':['Enter the joining date first','أدخل تاريخ الالتحاق أولاً','پہلے جوائننگ کی تاریخ ڈالیں','पहले जॉइनिंग की तारीख़ डालें'],'Service':['Service','مدة الخدمة','ملازمت کی مدت','सेवा अवधि'],'Leave earned':['Leave earned','الإجازة المستحقة','کمائی گئی چھٹی','अर्जित छुट्टी'],'Leave balance':['Leave balance','رصيد الإجازة','باقی چھٹی','बची छुट्टी'],
+'Document (Iqama, Visa, Passport…)':['Document (Iqama, Visa, Passport…)','المستند (إقامة، تأشيرة، جواز…)','دستاویز (اقامہ، ویزا، پاسپورٹ…)','दस्तावेज़ (इक़ामा, वीज़ा, पासपोर्ट…)'],'Expiry date':['Expiry date','تاريخ الانتهاء','میعاد ختم ہونے کی تاریخ','समाप्ति तिथि'],'Add reminder':['Add reminder','إضافة تذكير','یاد دہانی شامل کریں','रिमाइंडर जोड़ें'],'Expired':['Expired','منتهية','میعاد ختم','समाप्त'],
+'From currency':['From currency','من عملة','کس کرنسی سے','किस मुद्रा से'],'To currency':['To currency','إلى عملة','کس کرنسی میں','किस मुद्रा में'],'Rate (1 From = ? To)':['Rate (1 From = ? To)','السعر (1 من = ؟ إلى)','ریٹ (1 سے = ؟ میں)','दर (1 से = ? में)'],'Amount':['Amount','المبلغ','رقم','राशि'],'🔄 Live rate lao':['🔄 Get live rate','🔄 السعر المباشر','🔄 لائیو ریٹ لائیں','🔄 लाइव रेट लाएँ'],'Convert':['Convert','تحويل','تبدیل کریں','बदलें'],'Live rate la rahe hain…':['Getting live rate…','جارٍ جلب السعر…','لائیو ریٹ لا رہے ہیں…','लाइव रेट ला रहे हैं…'],'Live rate nahi mil paaya. Internet check karo ya rate khud daalo.':['Couldn’t get the live rate. Check your internet or enter the rate yourself.','تعذر جلب السعر. تحقق من الإنترنت أو أدخل السعر بنفسك.','لائیو ریٹ نہیں ملا۔ انٹرنیٹ چیک کریں یا ریٹ خود ڈالیں۔','लाइव रेट नहीं मिला। इंटरनेट जाँचें या रेट ख़ुद डालें।'],
+'Kharcha (food, rent, recharge…)':['Expense (food, rent, recharge…)','المصروف (طعام، إيجار، شحن…)','خرچہ (کھانا، کرایہ، ریچارج…)','ख़र्च (खाना, किराया, रिचार्ज…)'],'Add expense':['Add expense','إضافة مصروف','خرچہ شامل کریں','ख़र्च जोड़ें'],'Is mahine ka total':['This month’s total','إجمالي هذا الشهر','اس مہینے کا کل','इस महीने का कुल'],
+'Search: salary, hospital, kal…':['Search: salary, hospital, tomorrow…','ابحث: راتب، مستشفى…','تلاش: تنخواہ، ہسپتال…','खोजें: वेतन, अस्पताल…'],'Kuch nahi mila.':['Nothing found.','لا توجد نتائج.','کچھ نہیں ملا۔','कुछ नहीं मिला।'],
+Salaam:['Greetings','التحية','سلام','अभिवादन'],Kaam:['Work','العمل','کام','काम'],Shopping:['Shopping','التسوق','خریداری','ख़रीदारी'],Raasta:['Directions','الطريق','راستہ','रास्ता'],Emergency:['Emergency','الطوارئ','ایمرجنسی','आपातकाल'],Documents:['Documents','المستندات','دستاویزات','दस्तावेज़'],Samay:['Time & days','الوقت والأيام','وقت اور دن','समय और दिन'],Ginti:['Numbers','الأرقام','گنتی','गिनती']};
+const P=[[' din baaki',[' days left',' يوم متبقٍ',' دن باقی',' दिन बाक़ी']],[' years',[' years',' سنة',' سال',' साल']],[' days',[' days',' يوم',' دن',' दिन']],['Rate updated: ',['Rate updated: ','تم التحديث: ','ریٹ اپڈیٹ: ','रेट अपडेट: ']],[' (din mein ek baar update hota hai)',[' (updates once a day)',' (يُحدّث مرة يومياً)',' (دن میں ایک بار اپڈیٹ ہوتا ہے)',' (दिन में एक बार अपडेट होता है)']]];
+function tx(s){if(lang=='hl')return s;const i=['en','ar','ur','hi'].indexOf(lang),t=s.trim(),d=D[t];if(d)return s.replace(t,d[i]);let o=s;for(const[k,v]of P)if(o.includes(k))o=o.replace(k,v[i]);return o}
+function trN(n){if(n.nodeType==3){const v=tx(n.data);if(v!=n.data)n.data=v}else if(n.nodeType==1&&!n.classList.contains('ar')){if(n.placeholder)n.placeholder=tx(n.placeholder);n.childNodes.forEach(trN)}}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(trN))).observe(app,{childList:true,subtree:true});
+function setLang(l){lang=l;try{localStorage.setItem('gs-lang',l)}catch(e){}const h=document.documentElement;h.lang=l=='hl'?'hi-Latn':l;h.dir=(l=='ar'||l=='ur')?'rtl':'ltr';$('#lg').value=l;view?open(view):home()}
+const th=$('#th');function showTh(){th.textContent=document.documentElement.dataset.theme=='dark'?'☀️':'🌙'}
+th.onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('gs-theme',t)}catch(e){}showTh()};showTh();
+$('#lg').onchange=e=>setLang(e.target.value);
+setLang(lang);
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,getDocs,doc,setDoc,deleteDoc,query,where,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeAuth,indexedDBLocalPersistence,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+// Firebase config (Gulfsathi project)
+const firebaseConfig={apiKey:"AIzaSyB8eIeNHAwUYIruAq2MaKRd5aLjNXBd2Mg",authDomain:"gulfsathi-720a6.firebaseapp.com",projectId:"gulfsathi-720a6",storageBucket:"gulfsathi-720a6.firebasestorage.app",messagingSenderId:"641065257373",appId:"1:641065257373:web:6c91b91025a0c3f8704774"};
+const app=initializeApp(firebaseConfig),fs=getFirestore(app),auth=initializeAuth(app,{persistence:indexedDBLocalPersistence});
+const Q=(p,cs=[],n=0)=>({where:(f,o,v)=>Q(p,[...cs,where(f,o,v)],n),limit:k=>Q(p,cs,k),get:async()=>({docs:(await getDocs(query(collection(fs,p),...cs,...(n?[limit(n)]:[])))).docs})});
+db={collection:p=>Q(p),doc:p=>({set:d=>setDoc(doc(fs,p),d),delete:()=>deleteDoc(doc(fs,p))})};
+onAuthStateChanged(auth,u=>{if(u)uid=u.uid});
+signInAnonymously(auth).catch(e=>console.error('Firebase login error',e));
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
