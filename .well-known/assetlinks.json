@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.sunil0100.gulfsaathi",
+    "sha256_cert_fingerprints": ["4E:ED:F7:B2:9A:ED:91:DA:5D:09:D3:CE:21:4E:F2:C6:77:66:D6:90:A9:21:29:55:1B:02:52:FC:CA:2C:D4:1F"]
+  }
+}]
